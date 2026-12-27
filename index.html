@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>A Night With You — New Year's Date</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Atmospheric Vignette & Fade Curtain -->
+    <div id="vignette"></div>
+    <div id="fade-curtain"></div>
+    <div id="flash-overlay"></div>
+
+    <!-- Title / Opening Screen -->
+    <div id="title-screen" class="overlay visible">
+      <div class="title-card">
+        <div class="eyebrow">A NEW YEAR'S STORY FOR YOU</div>
+        <h1 id="title-heading">A Night With You</h1>
+        <p class="subtitle">
+          Walk hand-in-hand through our private museum, take a scenic night drive to the festival,
+          ride together under the stars, and share a warm cup of tea when the sky lights up.
+        </p>
+        <button id="btn-start" class="btn-primary">Begin Our Night</button>
+        <div class="controls-hint">
+          <span><b>Laptop:</b> WASD / Arrows · Drag to Look · Scroll Zoom · E to Interact</span>
+          <span><b>Phone:</b> Left Thumbstick · Drag Right to Look · Tap Prompt</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Game Minimal HUD -->
+    <div id="hud" class="hidden">
+      <!-- Top Bar -->
+      <div class="hud-top">
+        <div class="chapter-pill">
+          <span class="chapter-dot"></span>
+          <div>
+            <div id="chapter-label" class="chapter-label">The Museum</div>
+            <div id="chapter-sub" class="chapter-sub">North Wing · Where It Started</div>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="progress-pill" class="progress-pill clickable" title="Open Memory Album">
+            <span id="progress-icon">♥</span>
+            <span id="progress-text">0 / 25</span>
+          </button>
+          <button id="btn-twirl" class="icon-btn" title="Twirl Together (T)" aria-label="Twirl Together">💃</button>
+          <button id="btn-audio" class="icon-btn" title="Toggle Music" aria-label="Toggle Music">♪</button>
+          <button id="btn-chapters" class="icon-btn" title="Chapters & Menu" aria-label="Chapters">☰</button>
+        </div>
+      </div>
+
+      <!-- Subtle Objective Banner -->
+      <div id="objective-bar" class="objective-bar">
+        <span id="objective-text">Explore the gallery and view our memories together</span>
+      </div>
+
+      <!-- Quick Next-Scene CTA (appears cleanly when ready) -->
+      <button id="btn-scene-cta" class="scene-cta hidden"></button>
+
+      <!-- Floating Contextual Interaction Prompt -->
+      <button id="interact-prompt" class="interact-prompt hidden">
+        <span class="key-badge">E</span>
+        <span id="interact-label">View Photo</span>
+      </button>
+
+      <!-- Ride HUD (Ferris / Coaster / Swan Boat / Car) -->
+      <div id="ride-hud" class="ride-hud hidden">
+        <div class="ride-info">
+          <div id="ride-title" class="ride-title">Ferris Wheel</div>
+          <div id="ride-subtitle" class="ride-subtitle">Drag to look around the festival</div>
+        </div>
+        <div class="ride-buttons">
+          <button id="btn-ride-action" class="btn-secondary hidden">Lean Closer</button>
+          <button id="btn-ride-cam" class="btn-secondary hidden">Camera</button>
+          <button id="btn-ride-exit" class="btn-primary small">Exit Ride</button>
+        </div>
+      </div>
+
+      <!-- Touch Controls (Mobile / Touch Devices) -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base">
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+        </div>
+        <button id="touch-interact" class="touch-interact hidden">Tap</button>
+      </div>
+
+      <!-- Toast Notifications -->
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- Fireworks Post-Finale Prompt -->
+      <div id="fireworks-hint" class="fireworks-hint hidden">
+        ✨ Tap the sky to launch fireworks
+      </div>
+    </div>
+
+    <!-- Photo Lightbox Modal -->
+    <div id="photo-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="photo-modal"></div>
+      <div class="photo-frame-card">
+        <button class="modal-close" data-close="photo-modal" aria-label="Close">×</button>
+        <div class="photo-image-wrap">
+          <img id="photo-img" alt="Our Memory" />
+        </div>
+        <div class="photo-meta">
+          <div class="photo-meta-top">
+            <span id="photo-date" class="photo-date">Memory 01</span>
+            <span id="photo-location" class="photo-location">Corner Café</span>
+          </div>
+          <h2 id="photo-title">The First Coffee</h2>
+          <p id="photo-caption"></p>
+          <div class="photo-nav">
+            <button id="btn-photo-prev" class="btn-secondary small">← Previous</button>
+            <button id="btn-photo-zoom" class="btn-secondary small">Zoom</button>
+            <button id="btn-photo-next" class="btn-secondary small">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Photo Booth Keepsake Modal -->
+    <div id="booth-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="booth-modal"></div>
+      <div class="booth-card">
+        <button class="modal-close" data-close="booth-modal" aria-label="Close">×</button>
+        <div class="eyebrow">FESTIVAL COUPLE BOOTH</div>
+        <h2>Strike a Pose Together</h2>
+        <div class="booth-preview-wrap">
+          <canvas id="booth-canvas" width="600" height="720"></canvas>
+          <div id="booth-countdown" class="booth-countdown hidden">3</div>
+        </div>
+        <div class="booth-controls">
+          <div class="chip-row" id="booth-filters">
+            <button class="chip active" data-filter="warm">Warm Film</button>
+            <button class="chip" data-filter="polaroid">Soft Rose</button>
+            <button class="chip" data-filter="golden">Golden Glow</button>
+            <button class="chip" data-filter="mono">Midnight B&amp;W</button>
+          </div>
+          <div class="booth-btns">
+            <button id="btn-booth-snap" class="btn-primary small">Take Photo ✨</button>
+            <button id="btn-booth-download" class="btn-secondary small hidden">Save Polaroid</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guestbook Modal (Museum Exit Desk) -->
+    <div id="guestbook-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="guestbook-modal"></div>
+      <div class="guestbook-card">
+        <button class="modal-close" data-close="guestbook-modal" aria-label="Close">×</button>
+        <div class="eyebrow">MUSEUM GUESTBOOK</div>
+        <h2>Leave a Wish for 2027</h2>
+        <p class="muted">Write a tiny note to seal this museum visit before our drive to the festival.</p>
+        <input id="guestbook-input" type="text" maxlength="140" placeholder="e.g., More late-night tea and adventures together..." />
+        <div class="guestbook-actions">
+          <button id="btn-guestbook-save" class="btn-primary small">Sign Guestbook</button>
+        </div>
+        <div id="guestbook-saved" class="guestbook-saved hidden"></div>
+      </div>
+    </div>
+
+    <!-- New Year Dialogue / Finale Overlay -->
+    <div id="dialogue-box" class="dialogue-box hidden">
+      <div class="dialogue-inner">
+        <div id="dialogue-speaker" class="dialogue-speaker">Me</div>
+        <p id="dialogue-text" class="dialogue-text"></p>
+        <div class="dialogue-footer">
+          <button id="btn-dialogue-next" class="btn-primary small">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post-Finale Banner -->
+    <div id="finale-banner" class="finale-banner hidden">
+      <div class="eyebrow">HAPPY NEW YEAR 2027</div>
+      <h2 id="finale-heading">Here's to Us, Forever</h2>
+      <div class="finale-actions">
+        <button id="btn-finale-explore" class="btn-secondary small">Keep Watching &amp; Explore</button>
+        <button id="btn-finale-replay" class="btn-primary small">Replay Our Date</button>
+      </div>
+    </div>
+
+    <!-- Memory Album Modal (all 25 photos checklist) -->
+    <div id="album-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="album-modal"></div>
+      <div class="album-card">
+        <button class="modal-close" data-close="album-modal" aria-label="Close">×</button>
+        <div class="eyebrow">TUSHAR &amp; SUFIYA · MEMORY ALBUM</div>
+        <h2 id="album-heading">Our 25 Framed Memories</h2>
+        <div id="album-grid" class="album-grid"></div>
+      </div>
+    </div>
+
+    <!-- Chapter & Settings Menu Modal -->
+    <div id="menu-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="menu-modal"></div>
+      <div class="menu-card">
+        <button class="modal-close" data-close="menu-modal" aria-label="Close">×</button>
+        <div class="eyebrow">STORY CHAPTERS</div>
+        <h2>Jump Anywhere</h2>
+        <div class="chapter-grid">
+          <button class="chapter-btn" data-jump="museum">
+            <b>I. The Museum</b>
+            <span>All 4 wings &amp; 25 memories</span>
+          </button>
+          <button class="chapter-btn" data-jump="carride">
+            <b>II. The Night Drive</b>
+            <span>Scenic ride to the festival</span>
+          </button>
+          <button class="chapter-btn" data-jump="festival">
+            <b>III. Winter Festival</b>
+            <span>Ferris wheel, coaster, boats &amp; booth</span>
+          </button>
+          <button class="chapter-btn" data-jump="teastall">
+            <b>IV. The Tea Stall</b>
+            <span>Midnight toast &amp; fireworks</span>
+          </button>
+        </div>
+
+        <div class="volume-row">
+          <label for="volume-slider">Soothing Music Volume</label>
+          <input id="volume-slider" type="range" min="0" max="100" value="55" />
+        </div>
+
+        <div class="menu-tips">
+          <b>Controls:</b> Move with <code>WASD</code> / Arrows or left thumbstick. Drag anywhere to look around. Scroll or pinch to zoom. Press <code>E</code> to interact, <code>T</code> to twirl together!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

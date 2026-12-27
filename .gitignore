@@ -1,0 +1,4 @@
+.DS_Store
+photos/*
+!photos/web/
+!photos/README.txt
